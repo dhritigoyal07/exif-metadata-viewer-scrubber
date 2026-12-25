@@ -58,7 +58,3 @@ Setup instructions will be added after implementation and testing.
 ## 8. Application Screenshots
 
 Screenshots will be added after the application interface is developed.
-
-## 9. What I Learned
-
-This section will be updated throughout development to document the concepts, tools and techniques learned during the project.
