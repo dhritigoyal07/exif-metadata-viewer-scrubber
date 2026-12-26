@@ -11,3 +11,12 @@ __pycache__/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local testing files
+test_reader.py
+test_folder/sample.jpg
+test_folder/clean_sample.jpg
+test_folder/no_gps_sample.jpg
+test_folder/cleaned_output.jpg
+
+create_samples.py

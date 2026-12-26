@@ -7,13 +7,16 @@ def decode_value(value):
     return value
 
 def convert_to_degrees(value):
-    degrees = value[0][0] / value[0][1]
-    minutes = value[1][0] / value[1][1]
-    seconds = value[2][0] / value[2][1]
+    try:
+        degrees = value[0][0] / value[0][1]
+        minutes = value[1][0] / value[1][1]
+        seconds = value[2][0] / value[2][1]
 
-    decimal_degrees = degrees + (minutes / 60) + (seconds / 3600)
+        decimal_degrees = degrees + (minutes / 60) + (seconds / 3600)
 
-    return decimal_degrees
+        return decimal_degrees
+    except (ZeroDivisionError, IndexError, TypeError):
+        return None
 
 def extract_metadata(image_path):
     with Image.open(image_path) as image:
@@ -22,7 +25,10 @@ def extract_metadata(image_path):
     if not exif_data:
         return {}
 
-    exif_dict = piexif.load(exif_data)
+    try:
+        exif_dict = piexif.load(exif_data)
+    except (ValueError, TypeError, KeyError, ZeroDivisionError, OSError):
+        return {}
     basic_info = exif_dict["0th"]
     gps_info = exif_dict.get("GPS", {})
 
@@ -43,11 +49,13 @@ def extract_metadata(image_path):
         latitude_degrees = convert_to_degrees(latitude)
         longitude_degrees = convert_to_degrees(longitude)
 
-        if latitude_ref == "S":
-            latitude_degrees = -latitude_degrees
+        if latitude_degrees is not None:
+            if latitude_ref == "S":
+                latitude_degrees = -latitude_degrees
 
-        if longitude_ref == "W":
-            longitude_degrees = -longitude_degrees
+        if longitude_degrees is not None:
+            if longitude_ref == "W":
+                longitude_degrees = -longitude_degrees
 
         latitude_readable = f"{abs(latitude_degrees):.6f}° {latitude_ref}"
         longitude_readable = f"{abs(longitude_degrees):.6f}° {longitude_ref}"
