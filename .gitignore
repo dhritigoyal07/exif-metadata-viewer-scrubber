@@ -20,3 +20,5 @@ test_folder/no_gps_sample.jpg
 test_folder/cleaned_output.jpg
 
 create_samples.py
+
+test_folder/cleaned_sample_with_gps.jpg
