@@ -1,4 +1,5 @@
 import streamlit as st
+from PIL import Image
 from src.image_handler import validate_image
 from src.metadata_reader import extract_metadata
 from src.metadata_scrubber import remove_metadata_from_upload
@@ -48,7 +49,7 @@ if uploaded_file is not None:
             with st.container(border=True):
                 st.image(
                     uploaded_file.getvalue(),
-                   width = 350
+                    width=350
                 )
 
         with details_col:
@@ -73,13 +74,12 @@ if uploaded_file is not None:
         st.subheader("EXIF Metadata")
 
         if metadata:
-            st.subheader("Image Metadata")
 
             gps_keys = [
-            "Latitude",
-            "Longitude",
-            "Latitude Decimal",
-            "Longitude Decimal"
+                "Latitude",
+                "Longitude",
+                "Latitude Decimal",
+                "Longitude Decimal"
             ]
 
             # Display general metadata
@@ -88,7 +88,7 @@ if uploaded_file is not None:
                 for key, value in metadata.items()
                 if key not in gps_keys
             }
-        
+
             metadata_items = list(general_metadata.items())
 
             for i in range(0, len(metadata_items), 2):
@@ -145,25 +145,45 @@ if uploaded_file is not None:
 
             if st.button("Remove Metadata"):
 
-                uploaded_file.seek(0)
+                try:
+                    uploaded_file.seek(0)
 
-                cleaned_file = remove_metadata_from_upload(uploaded_file)
+                    cleaned_file = remove_metadata_from_upload(uploaded_file)
 
-                st.success("EXIF metadata removed successfully!")
+                    # Verify EXIF metadata removal
+                    cleaned_file.seek(0)
+                    cleaned_metadata = extract_metadata(cleaned_file)
+                    cleaned_file.seek(0)
 
-                file_extension = uploaded_file.name.rsplit(".", 1)[-1].lower()
+                    st.subheader("EXIF Removal Verification")
 
-                mime_type = (
-                    "image/jpeg"
-                    if file_extension in ["jpg", "jpeg"]
-                    else "image/png"
-                )
+                    if cleaned_metadata:
+                        st.warning("Some EXIF metadata is still present.")
 
-                st.download_button(
-                    label="Download Cleaned Image",
-                    data=cleaned_file,
-                    file_name=f"cleaned_{uploaded_file.name}",
-                    mime=mime_type
-                )
+                        st.markdown("**Metadata detected in cleaned image:**")
+
+                        for key, value in cleaned_metadata.items():
+                            st.write(f"**{key}:** {value}")
+
+                    else:
+                        st.success("EXIF metadata removed and verified successfully!")
+                        st.info("Metadata reader result: No EXIF metadata found.")
+
+                    cleaned_file.seek(0)
+
+                    with Image.open(cleaned_file) as image:
+                        mime_type = Image.MIME[image.format]
+
+                    cleaned_file.seek(0)
+                    
+                    st.download_button(
+                        label="Download Cleaned Image",
+                        data=cleaned_file,
+                        file_name=f"cleaned_{uploaded_file.name}",
+                        mime=mime_type
+                    )
+
+                except Exception as error:
+                    st.error(f"Unable to remove metadata: {error}")
     else:
-            st.error(error_message)
+        st.error(error_message)

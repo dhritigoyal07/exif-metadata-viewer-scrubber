@@ -1,18 +1,25 @@
 from PIL import Image, ImageOps
 from io import BytesIO
 
+
 def remove_metadata_from_upload(uploaded_file):
     uploaded_file.seek(0)
+
     with Image.open(uploaded_file) as image:
         image_format = image.format
 
         image = ImageOps.exif_transpose(image)
+
+        # Preserve palette PNG colors and transparency
+        if image_format == "PNG" and image.mode == "P":
+            image = image.convert("RGBA")
+
         image.load()
 
         icc_profile = image.info.get("icc_profile")
 
-        cleaned_image = Image.new(image.mode, image.size)
-        cleaned_image.putdata(list(image.getdata()))
+        cleaned_image = image.copy()
+        cleaned_image.info = {}
 
         output = BytesIO()
 

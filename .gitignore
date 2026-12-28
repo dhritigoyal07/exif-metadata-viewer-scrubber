@@ -13,12 +13,9 @@ __pycache__/
 Thumbs.db
 
 # Local testing files
-test_reader.py
-test_folder/sample.jpg
 test_folder/clean_sample.jpg
 test_folder/no_gps_sample.jpg
 test_folder/cleaned_output.jpg
+test_folder/cleaned_sample_with_gps.jpg
 
 create_samples.py
-
-test_folder/cleaned_sample_with_gps.jpg
